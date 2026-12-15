@@ -95,8 +95,14 @@ function verifyWritten(outPath: string, expected: string): void {
 }
 
 function resolveOutDir(argv: string[]): string {
-  // CLI override wins, then env, then the kit default — so a local
-  // run can aim at a scratch dir without touching the entry path.
+  // Positional override wins first (harness convention: the runner may
+  // pass the output dir as argv[2]), then the --out-dir flag, then env,
+  // then the kit default — so a local run can aim at a scratch dir
+  // without touching the entry path.
+  const positional = argv[0];
+  if (positional !== undefined && !positional.startsWith("--")) {
+    return positional;
+  }
   const flag = argv.indexOf("--out-dir");
   if (flag !== -1) {
     const value = argv[flag + 1];
